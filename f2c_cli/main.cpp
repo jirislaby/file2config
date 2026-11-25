@@ -441,7 +441,13 @@ void handleSHA(const Opts &opts, const F2CSQLConn &sql, const SlGit::Repo &repo,
 		return;
 	}
 
-	const auto diff = repo.diff(*commit, *commit->parent());
+	const auto parent = commit->parent();
+	if (!parent) {
+		Clr(std::cerr, Clr::YELLOW) << sha << " has no parent, skipping";
+		return;
+	}
+
+	const auto diff = repo.diff(*commit, *parent);
 	if (!diff)
 		RunEx("Cannot diff commit ") << sha << " to parent: " << repo.lastError() << raise;
 

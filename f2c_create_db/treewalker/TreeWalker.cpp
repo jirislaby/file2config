@@ -126,7 +126,7 @@ bool TreeWalker::tryHandleTarget(CondStack s, const std::filesystem::path &objPa
 
 	if (F2C::verbose > 1) {
 		std::cout << __func__ << ": obj=" << objPath << " lookingFor=" <<
-			     lookingFor << " cond=";
+			     lookingFor << " cond=[";
 		for (const auto &e: s)
 			std::cout << e << ",";
 		std::cout << "]\n";

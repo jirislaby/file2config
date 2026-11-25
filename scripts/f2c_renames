@@ -49,6 +49,9 @@ def get_renamed(cur: sqlite3.Cursor, branch: str, file: Path) -> Path:
     return file
 
 def fix_renames(quiet: bool, cur: sqlite3.Cursor, branch: str, patches: list[str]) -> None:
+    if cur.execute("SELECT 1 FROM branch WHERE branch = :branch",
+                   { 'branch': branch }).fetchone() is None:
+        raise RuntimeError(f"Branch '{branch}' not found in the DB, specify the target branch with -b")
     if not quiet:
         print(f"Fixing for branch: {branch}")
     for patch_file in patches:

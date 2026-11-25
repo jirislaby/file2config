@@ -59,21 +59,28 @@ def fix_renames(quiet: bool, cur: sqlite3.Cursor, branch: str, patches: list[str
         with open(patch_file, "r", encoding="utf-8") as f:
             lines = f.readlines()
 
-        with open(patch_file, "w", encoding="utf-8") as f:
-            for line in lines:
-                if not line.startswith(("--- a/", "+++ b/")):
-                    f.write(line)
-                    continue
+        # compute everything first, so that a DB error does not leave a truncated patch
+        changed = False
+        out = []
+        for line in lines:
+            if not line.startswith(("--- a/", "+++ b/")):
+                out.append(line)
+                continue
 
-                prefix = line[:6]
-                file = Path(line[6:].strip())
-                renamed_file = get_renamed(cur, branch, file)
-                if renamed_file != file:
-                    if not printed_header:
-                        print(f"Fixing patch: {patch_file}")
-                        printed_header = True
-                    print(f"\t{file} -> {renamed_file}")
-                f.write(f"{prefix}{renamed_file}\n")
+            prefix = line[:6]
+            file = Path(line[6:].strip())
+            renamed_file = get_renamed(cur, branch, file)
+            if renamed_file != file:
+                if not printed_header:
+                    print(f"Fixing patch: {patch_file}")
+                    printed_header = True
+                print(f"\t{file} -> {renamed_file}")
+                changed = True
+            out.append(f"{prefix}{renamed_file}\n")
+
+        if changed:
+            with open(patch_file, "w", encoding="utf-8") as f:
+                f.writelines(out)
 
 args = parse_args()
 quiet = args.quiet

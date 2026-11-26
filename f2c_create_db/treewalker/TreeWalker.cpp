@@ -371,11 +371,14 @@ void TreeWalker::handleCSource(const std::string &cond,
 	if (!relModule.empty())
 		m_makeVisitor.moduleFile(relSrcPath, relModule);
 
-	if (m_configs.contains(cond))
-		m_makeVisitor.config(relSrcPath, cond);
-	else if (F2C::verbose > 0)
-		Clr(std::cerr, Clr::YELLOW) << relSrcPath << " depends on \"" << cond <<
-					       "\", but that is not defined!";
+	// cond is empty for unconditionally built (obj-y) sources
+	if (!cond.empty()) {
+		if (m_configs.contains(cond))
+			m_makeVisitor.config(relSrcPath, cond);
+		else if (F2C::verbose > 0)
+			Clr(std::cerr, Clr::YELLOW) << relSrcPath << " depends on \"" << cond <<
+						       "\", but that is not defined!";
+	}
 
 	if (moreSupported(cond, relSrcPath, enabled, supported))
 		m_makeVisitor.fileSupp(relSrcPath, enabled, disabledConfig, supported);
@@ -427,10 +430,9 @@ void TreeWalker::handleObject(CondStack &&s, std::filesystem::path &&objPath,
 	if (skipPath(relObjPath))
 		return;
 
-	auto condOpt = getCond(s);
-	if (!condOpt)
-		return;
-	auto cond = std::move(*condOpt);
+	// unconditionally built objects (no cond) are still needed in file_support_map: they
+	// are built-in and so are the headers they #include
+	auto cond = getCond(s).value_or(std::string{});
 
 	auto [enabled, disabledConfig] = enabledState(s);
 	auto supported = m_supp.supportState(relModule);

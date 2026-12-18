@@ -18,6 +18,7 @@
 			"include/net/rose.h",
 			"include/trace/*.h",
 			"include/trace/*/*.h",
+			"kernel/sched/ext/*",
 			"net/atm/*.h"
 		],
 		"SLE15-SP7" : [
